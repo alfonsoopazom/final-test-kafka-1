@@ -1,0 +1,14 @@
+Alfonzo Opazo
+
+01.- B
+02.- D: Son dos registros diferentes dentro de la misma particion
+03.- A: La peticion solo llega a una particion.
+04.- C: Significa que kafka recibio el mensaje, pero eso no significa que haya sido procesado.
+05.- D: Añadir un campo con valor por defecto.
+06.- B: Corresponde al patron Transactional Outbox. Evita perder la intencion de publicar un evento despues de guardar el pedido.
+07.- C: Pedidos debe esperar que Inventario libere las 5 unidades solicitas antes de marcarlo como CANCELADO
+08.- A: 
+09.- B: Mongo es la unica fuente de la verdad. Debe contener el estado actualizado del pedido.
+10.- D: No es posible conocer el stock final de acuerdo a los eventos de reserva
+11.- C: Esta opcion permite realizar una prueba end-to-end.
+12.- A: En este caso, aunque Kafka entregue dos mensajes con el mismo eventId, Inventario debe liberar las unidades una sola vez gracias a la Idempotencia

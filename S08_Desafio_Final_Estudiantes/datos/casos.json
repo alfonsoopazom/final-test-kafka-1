@@ -1,0 +1,26 @@
+[
+  {
+    "caso": "A1",
+    "pedidoId": "A-OK-01",
+    "productoId": "A-KIT",
+    "stock": 20,
+    "cantidad": 4,
+    "retiroAutorizado": true
+  },
+  {
+    "caso": "A2",
+    "pedidoId": "A-FALLO-01",
+    "productoId": "A-CABLE",
+    "stock": 15,
+    "cantidad": 5,
+    "retiroAutorizado": false
+  },
+  {
+    "caso": "A5",
+    "pedidoId": "A-REINTENTO-01",
+    "productoId": "A-ADAPTADOR",
+    "stock": 11,
+    "cantidad": 2,
+    "retiroAutorizado": false
+  }
+]

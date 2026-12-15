@@ -1,0 +1,45 @@
+Parte 2 Kafka
+
+EL ACK prueba lo siguiente.
+
+- Que el broker aceptó la publicación del mensaje según la configuración de confirmación.
+- Que el productor recibió una confirmación de publicación.
+- Que se pudo registrar la metadata de publicación, como tópico, partición y offset.
+
+Quen no prueba el ACK: 
+
+- Que Inventario haya procesado correctamente la solicitud.
+- Que el stock haya sido reservado.
+- Que Pedidos haya recibido la respuesta.
+- Que el pedido haya terminado correctamente.
+
+
+Explique qué cuentan las filas de Streams y por qué no sustituyen el stock ?
+
+aula-e53fe0ab-A-KIT|InventarioReservado 1
+aula-87a9a1ba-A-KIT|InventarioReservado 1
+aula-87a9a1ba-A-CABLE|InventarioReservado  1
+aula-87a9a1ba-A-CABLE|InventarioLiberado  1
+
+Explicacion:
+
+Las filas cuentan cuántos eventos Kafka llegaron por producto + tipo de evento:
+• A-CABLE|InventarioReservado 1: una reserva fue procesada.
+• A-CABLE|InventarioLiberado 1: un evento de liberación fue publicado.
+• A-KIT|InventarioReservado 1: una reserva independiente del KIT.
+• A-KIT|InventarioReservado 1 de otra ejecución pertenece a otro lote; el prefijo diferencia ambos productos ejecutados.
+
+El 1 no significa una unidad de stock. Tampoco demuestra que el stock tenga 15: esa cantidad se verifica en MongoDB y fue modificada por stock() al reservar y liberar.
+Además, Streams solo transforma y cuenta mensajes. No consulta el estado actual de la reserva y no deduplica por eventoId. Por ello puede contar reentregas o 
+eventos históricos, pero no sustituye la fuente real del inventario ni certifica su disponibilidad final.
+
+Extensión: python3 local.py probar aula extra prueba un ID nuevo para la misma reserva y la recuperación de un fallo transitorio.
+
+A1 CONFIRMADO evidencias/aula/e5f25078/A1.json
+A2 CANCELADO evidencias/aula/e5f25078/A2.json
+A3 CANCELADO evidencias/aula/e5f25078/A3.json
+redis  evidencias/aula/e5f25078/redis.json
+A4 CANCELADO evidencias/aula/e5f25078/A4.json
+A5-pendiente PENDIENTE_COMPENSACION evidencias/aula/e5f25078/A5-pendiente.json
+A5-recuperado CANCELADO evidencias/aula/e5f25078/A5-recuperado.json
+Flujos ejecutados. Revisar aserciones y matriz; no confundir captura con aprobación.

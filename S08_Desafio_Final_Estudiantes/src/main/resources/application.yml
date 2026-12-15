@@ -1,0 +1,40 @@
+server:
+  address: ${LAB_BIND:127.0.0.1}
+  port: ${PORT:8081}
+lab:
+  role: ${LAB_ROLE:pedidos}
+  prefix: ${TOPIC_PREFIX}
+  run: ${RUN_ID}
+  gate-enabled: ${GATE_ENABLED:false}
+spring:
+  data:
+    mongodb:
+      uri: ${MONGO_URI}
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+      timeout: 2s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP}
+    properties:
+      security.protocol: PLAINTEXT
+      schema.registry.url: ${SR_URL}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        auto.register.schemas: false
+        value.subject.name.strategy: io.confluent.kafka.serializers.subject.TopicNameStrategy
+    consumer:
+      group-id: ${TOPIC_PREFIX}-${LAB_ROLE}-${RUN_ID}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        specific.avro.reader: false
+        allow.auto.create.topics: false
+    listener:
+      ack-mode: record
+      concurrency: 1

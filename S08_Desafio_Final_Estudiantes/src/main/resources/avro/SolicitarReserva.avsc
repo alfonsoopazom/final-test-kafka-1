@@ -1,0 +1,38 @@
+{
+  "type": "record",
+  "name": "SolicitarReserva",
+  "namespace": "cl.curso.saga.avro",
+  "fields": [
+    {
+      "name": "eventoId",
+      "type": "string"
+    },
+    {
+      "name": "pedidoId",
+      "type": "string"
+    },
+    {
+      "name": "correlacionId",
+      "type": "string"
+    },
+    {
+      "name": "fecha",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "reservaId",
+      "type": "string"
+    },
+    {
+      "name": "productoId",
+      "type": "string"
+    },
+    {
+      "name": "cantidad",
+      "type": "int"
+    }
+  ]
+}

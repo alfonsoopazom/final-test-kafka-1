@@ -1,0 +1,73 @@
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.8.12
+    hostname: kafka
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx384m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+  registry:
+    image: confluentinc/cp-schema-registry:7.8.12
+    hostname: registry
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka:29092
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: 1
+      SCHEMA_REGISTRY_HEAP_OPTS: -Xms96m -Xmx256m
+    ports:
+      - "127.0.0.1:${S08_REGISTRY_PORT:-28085}:8081"
+  mongo:
+    image: mongo:7.0
+    hostname: mongo
+    command: [mongod, --replSet, s08rs, --bind_ip_all, --wiredTigerCacheSizeGB, '0.25']
+    volumes:
+      - mongo-data:/data/db
+  redis:
+    image: redis:7.4-alpine
+    command: [redis-server, --save, "", --appendonly, 'no']
+  pedidos:
+    image: curso-kafka-s08-${S08_KIT}:local
+    pull_policy: never
+    build: .
+    environment: &app
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m
+      LAB_BIND: 0.0.0.0
+      PORT: 8080
+      LAB_ROLE: pedidos
+      RUN_ID: ${RUN_ID:?Use local.py}
+      TOPIC_PREFIX: s08
+      KAFKA_BOOTSTRAP: kafka:29092
+      SR_URL: http://registry:8081
+      MONGO_URI: mongodb://mongo:27017/s08_pedidos?replicaSet=s08rs
+      REDIS_URL: redis://redis:6379
+      GATE_ENABLED: ${S08_GATE_PEDIDOS:-false}
+    ports:
+      - "127.0.0.1:${S08_PEDIDOS_PORT:-28081}:8080"
+  inventario:
+    image: curso-kafka-s08-${S08_KIT}:local
+    pull_policy: never
+    environment:
+      <<: *app
+      LAB_ROLE: inventario
+      MONGO_URI: mongodb://mongo:27017/s08_inventario?replicaSet=s08rs
+      GATE_ENABLED: ${S08_GATE_INVENTARIO:-false}
+    ports:
+      - "127.0.0.1:${S08_INVENTARIO_PORT:-28082}:8080"
+volumes:
+  kafka-data:
+  mongo-data:
